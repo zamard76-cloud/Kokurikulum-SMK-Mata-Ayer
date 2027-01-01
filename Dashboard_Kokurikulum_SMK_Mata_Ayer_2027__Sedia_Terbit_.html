@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Kokurikulum SMK Mata Ayer 2027 (Sedia Terbit)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: #f4f6f9;
+      color: #0f294a;
+    }
+    .chart-box {
+      position: relative;
+      height: 290px;
+      width: 100%;
+    }
+    .tab-btn[aria-selected="true"] {
+      background-color: #f59e0b;
+      color: #0f294a;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <!-- Pengepala Utama -->
+  <header class="bg-[#0f294a] text-white border-b-4 border-amber-500 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-xl bg-amber-500 text-[#0f294a] font-extrabold text-lg flex items-center justify-center shrink-0 shadow">
+          MA
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">
+            Dashboard Kokurikulum SMK Mata Ayer 2027
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-200 mt-0.5">
+            Sedia Terbit (GitHub Pages / Netlify) &bull; Sambungan Google Sheets (CSV / GViz JSONP) &bull; Fallback 313 Murid T2–T5
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="sourceBadge" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white/10 text-amber-300 border border-white/15">
+          Sumber: Data Terbina Dalam (Fallback)
+        </span>
+        <button
+          id="btnQuickReload"
+          type="button"
+          class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-[#0f294a] text-sm font-bold transition cursor-pointer"
+        >
+          Muat Semula Langsung
+        </button>
+        <button
+          id="btnExportCsv"
+          type="button"
+          class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold transition cursor-pointer"
+        >
+          Eksport CSV
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigasi Tab -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 pb-3 flex flex-wrap gap-2" role="tablist">
+      <button
+        id="tabDashboardBtn"
+        type="button"
+        role="tab"
+        aria-selected="true"
+        data-tab="dashboard"
+        class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white/10 text-white hover:bg-white/20 transition cursor-pointer"
+      >
+        Dashboard &amp; Senarai Murid
+      </button>
+      <button
+        id="tabGuideBtn"
+        type="button"
+        role="tab"
+        aria-selected="false"
+        data-tab="guide"
+        class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white/10 text-white hover:bg-white/20 transition cursor-pointer"
+      >
+        Panduan Terbit GitHub Pages &amp; Netlify
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- TAB 1: DASHBOARD -->
+    <section id="tab-dashboard" class="space-y-6">
+      <!-- Notis Tingkatan 1 2027 -->
+      <div class="bg-amber-50 border border-amber-300 text-amber-950 rounded-2xl p-4 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-amber-500 text-[#0f294a] font-extrabold text-sm shrink-0 mt-0.5">
+            !
+          </span>
+          <div class="text-sm leading-relaxed">
+            <p class="font-bold">Status Data Sesi 2027: Tingkatan 1 Belum Diperolehi</p>
+            <p class="text-amber-900 mt-0.5">
+              Peralihan 2026 &rarr; 2027 aktif untuk Tingkatan 2–5 (313 murid). 71 murid Tingkatan 5 (2026) dikecualikan kerana tamat persekolahan. Pemetaan rasmi <strong>PBSM &rarr; St John Ambulan</strong> dikekalkan.
+            </p>
+          </div>
+        </div>
+        <span id="lastSyncText" class="text-xs font-semibold text-amber-900 bg-amber-200/70 px-3 py-1.5 rounded-full shrink-0">
+          Belum diselaraskan
+        </span>
+      </div>
+
+      <!-- Panel Tetapan Sambungan Google Sheets -->
+      <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-[#0f294a]">Tetapan Sambungan Google Sheets</h2>
+            <p class="text-xs text-slate-500">
+              Masukkan URL penuh Google Sheet / Sheet ID atau URL CSV Publish, serta nama tab (pilihan). Jika gagal atau kosong, sistem automatik menggunakan fallback 313 murid.
+            </p>
+          </div>
+          <span id="connStatus" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-700">
+            Sedia
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+          <div class="lg:col-span-6">
+            <label for="sheetInput" class="block text-xs font-semibold text-slate-600 mb-1">
+              URL Google Sheet / Sheet ID / URL CSV Publish
+            </label>
+            <input
+              id="sheetInput"
+              type="text"
+              placeholder="Contoh: https://docs.google.com/spreadsheets/d/1ywm1ggMp7EcxnLoedaVO3GbGyMwyqIDe/edit"
+              class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500"
+            />
+          </div>
+
+          <div class="lg:col-span-3">
+            <label for="sheetNameInput" class="block text-xs font-semibold text-slate-600 mb-1">
+              Nama Tab / Sheet (Pilihan)
+            </label>
+            <input
+              id="sheetNameInput"
+              type="text"
+              placeholder="Contoh: Senarai_Murid_T2_T5"
+              class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500"
+            />
+          </div>
+
+          <div class="lg:col-span-3">
+            <label for="syncModeSelect" class="block text-xs font-semibold text-slate-600 mb-1">
+              Mod Sambungan
+            </label>
+            <select
+              id="syncModeSelect"
+              class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+            >
+              <option value="auto">Auto (CSV dahulu, kemudian GViz JSONP)</option>
+              <option value="gviz">GViz JSONP (Nama Tab / Sheet ID)</option>
+              <option value="csv">CSV Sahaja</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            id="btnTestConn"
+            type="button"
+            class="px-4 py-2 rounded-xl bg-[#0f294a] hover:bg-slate-800 text-white text-sm font-semibold transition cursor-pointer"
+          >
+            Uji Sambungan
+          </button>
+          <button
+            id="btnSaveSync"
+            type="button"
+            class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-[#0f294a] text-sm font-bold transition cursor-pointer"
+          >
+            Simpan &amp; Muat Data
+          </button>
+          <button
+            id="btnUseFallback"
+            type="button"
+            class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold transition cursor-pointer"
+          >
+            Guna Fallback Terbina Dalam
+          </button>
+          <button
+            id="btnClearConfig"
+            type="button"
+            class="px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-600 text-sm font-medium transition cursor-pointer"
+          >
+            Padam Tetapan Tersimpan
+          </button>
+        </div>
+
+        <div id="connFeedback" class="hidden text-xs rounded-xl px-3.5 py-2.5 border"></div>
+      </section>
+
+      <!-- Kad KPI -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Jumlah Murid Aktif 2027</p>
+          <p id="kpiActiveCount" class="text-3xl font-extrabold text-[#0f294a] mt-1.5">313</p>
+          <p class="text-xs text-emerald-700 font-medium mt-1">Tingkatan 2–5 (2026 T1–T4 naik +1)</p>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-amber-300 shadow-sm">
+          <p class="text-xs font-bold uppercase tracking-wider text-amber-700">Tingkatan 1 2027</p>
+          <p class="text-2xl font-extrabold text-amber-600 mt-2">Belum Diperolehi</p>
+          <p class="text-xs text-slate-500 mt-1">Sedia digabungkan apabila diterima</p>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Tingkatan 5 2026 Tamat</p>
+          <p class="text-3xl font-extrabold text-slate-700 mt-1.5">71</p>
+          <p class="text-xs text-slate-500 mt-1">Dikeluarkan daripada senarai aktif 2027</p>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Jumlah Kelas Aktif</p>
+          <p id="kpiClassCount" class="text-3xl font-extrabold text-[#0f294a] mt-1.5">12</p>
+          <p class="text-xs text-slate-500 mt-1">3 kelas setiap tingkatan (T2, T3, T4, T5)</p>
+        </div>
+      </section>
+
+      <!-- 4 Carta Chart.js -->
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h2 class="text-base font-bold text-[#0f294a]">Agihan Kelas 2027</h2>
+            <span class="text-xs text-slate-500 font-medium">12 Kelas Aktif</span>
+          </div>
+          <div class="chart-box"><canvas id="chartKelas"></canvas></div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h2 class="text-base font-bold text-[#0f294a]">Badan Beruniform (PBB)</h2>
+            <span class="text-xs text-slate-500 font-medium">PBSM &rarr; St John Ambulan</span>
+          </div>
+          <div class="chart-box"><canvas id="chartPbb"></canvas></div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h2 class="text-base font-bold text-[#0f294a]">Kelab &amp; Persatuan</h2>
+            <span class="text-xs text-slate-500 font-medium">Taburan Semakan</span>
+          </div>
+          <div class="chart-box"><canvas id="chartKelab"></canvas></div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h2 class="text-base font-bold text-[#0f294a]">Sukan &amp; Permainan</h2>
+            <span class="text-xs text-slate-500 font-medium">Taburan Semakan</span>
+          </div>
+          <div class="chart-box"><canvas id="chartSukan"></canvas></div>
+        </div>
+      </section>
+
+      <!-- Penapis & Jadual Murid -->
+      <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-[#0f294a]">Senarai Murid Aktif 2027 (Semakan)</h2>
+            <p class="text-xs text-slate-500">Tapis mengikut Tingkatan, Kelas 2027, Unit Kokurikulum atau cari nama murid.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="resultSummary" class="text-xs sm:text-sm font-bold text-[#0f294a] bg-slate-100 px-3.5 py-1.5 rounded-full">
+              Memaparkan 313 murid
+            </span>
+            <button
+              id="btnResetFilters"
+              type="button"
+              class="text-xs font-semibold px-3 py-1.5 rounded-full border border-slate-300 hover:bg-slate-50 text-slate-700 cursor-pointer"
+            >
+              Reset Penapis
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div>
+            <label for="filterTingkatan" class="block text-xs font-semibold text-slate-600 mb-1">Tingkatan 2027</label>
+            <select id="filterTingkatan" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="">Semua Tingkatan</option>
+              <option value="Tingkatan 2">Tingkatan 2</option>
+              <option value="Tingkatan 3">Tingkatan 3</option>
+              <option value="Tingkatan 4">Tingkatan 4</option>
+              <option value="Tingkatan 5">Tingkatan 5</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="filterKelas" class="block text-xs font-semibold text-slate-600 mb-1">Kelas 2027</label>
+            <select id="filterKelas" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="">Semua Kelas</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="filterUnit" class="block text-xs font-semibold text-slate-600 mb-1">Unit Kokurikulum</label>
+            <select id="filterUnit" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="">Semua Unit</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="searchNama" class="block text-xs font-semibold text-slate-600 mb-1">Cari Nama Murid</label>
+            <input
+              id="searchNama"
+              type="text"
+              placeholder="Taip nama murid..."
+              class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500"
+            />
+          </div>
+        </div>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-100 text-[#0f294a] text-xs uppercase">
+              <tr>
+                <th class="px-4 py-3">Bil.</th>
+                <th class="px-4 py-3">Nama Murid</th>
+                <th class="px-4 py-3">Tingkatan 2027</th>
+                <th class="px-4 py-3">Kelas 2027</th>
+                <th class="px-4 py-3">Kelas 2026</th>
+                <th class="px-4 py-3">Badan Beruniform</th>
+                <th class="px-4 py-3">Kelab &amp; Persatuan</th>
+                <th class="px-4 py-3">Sukan &amp; Permainan</th>
+              </tr>
+            </thead>
+            <tbody id="muridTableBody" class="divide-y divide-slate-200 bg-white"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <!-- TAB 2: PANDUAN TERBIT -->
+    <section id="tab-guide" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+        <h2 class="text-lg font-extrabold text-[#0f294a]">Panduan Ringkas Terbit ke GitHub Pages &amp; Netlify</h2>
+        <p class="text-sm text-slate-600">
+          Fail ini telah dinamakan sebagai <code class="px-1.5 py-0.5 bg-slate-100 rounded font-semibold">index.html</code> supaya boleh terus diterbitkan tanpa perlu ubah nama fail.
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/70 space-y-2.5">
+            <h3 class="text-base font-bold text-[#0f294a]">1. GitHub Pages</h3>
+            <ol class="list-decimal list-inside text-sm text-slate-700 space-y-1.5">
+              <li>Cipta repositori baharu di GitHub (contoh: <code class="bg-white px-1 rounded">koko-mata-ayer-2027</code>).</li>
+              <li>Muat naik fail <code class="bg-white px-1 rounded">index.html</code> ke cabang utama (<code class="bg-white px-1 rounded">main</code>).</li>
+              <li>Pergi ke <strong>Settings &rarr; Pages</strong>.</li>
+              <li>Pilih <strong>Source: Deploy from a branch</strong> &rarr; <strong>main</strong> / <strong>/(root)</strong> &rarr; <strong>Save</strong>.</li>
+              <li>Buka pautan <code class="bg-white px-1 rounded">https://&lt;username&gt;.github.io/koko-mata-ayer-2027/</code>.</li>
+            </ol>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/70 space-y-2.5">
+            <h3 class="text-base font-bold text-[#0f294a]">2. Netlify (Drop / Deploy)</h3>
+            <ol class="list-decimal list-inside text-sm text-slate-700 space-y-1.5">
+              <li>Letakkan <code class="bg-white px-1 rounded">index.html</code> di dalam satu folder (contoh: <code class="bg-white px-1 rounded">dist-koko</code>).</li>
+              <li>Log masuk ke Netlify &rarr; <strong>Sites &rarr; Add new site &rarr; Deploy manually</strong>.</li>
+              <li>Seret folder tersebut ke kotak muat naik untuk mendapatkan URL <code class="bg-white px-1 rounded">https://...netlify.app</code>.</li>
+              <li>Setiap kali kemas kini di Google Sheets, guru hanya perlu klik <strong>Muat Semula Langsung</strong>.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 space-y-1.5">
+          <p class="font-bold">Syarat Sambungan Google Sheets (CSV / GViz JSONP)</p>
+          <p>
+            Untuk bacaan langsung tanpa ralat CORS, pastikan Google Sheet dikongsi sebagai <strong>Anyone with the link can view</strong> (atau <strong>File &rarr; Share &rarr; Publish to web &rarr; CSV</strong>). Lajur yang disyorkan: <code class="bg-white/80 px-1 rounded">Nama</code>, <code class="bg-white/80 px-1 rounded">Tingkatan</code>, <code class="bg-white/80 px-1 rounded">Kelas 2027</code>, <code class="bg-white/80 px-1 rounded">Kelas 2026</code>, <code class="bg-white/80 px-1 rounded">PBB</code>, <code class="bg-white/80 px-1 rounded">Kelab</code>, <code class="bg-white/80 px-1 rounded">Sukan</code>.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const CONFIG_STORAGE_KEY = 'smk_mata_ayer_gs_config_v1';
+
+    const KELAS_2027_CONFIG = [
+      { tingkatan: 'Tingkatan 2', kelas2027: '2 KRK', kelas2026: '1 KRK', count: 22 },
+      { tingkatan: 'Tingkatan 2', kelas2027: '2 MUNSYI', kelas2026: '1 MUNSYI', count: 22 },
+      { tingkatan: 'Tingkatan 2', kelas2027: '2 SARJANA', kelas2026: '1 SARJANA', count: 30 },
+      { tingkatan: 'Tingkatan 3', kelas2027: '3 KRK', kelas2026: '2 KRK', count: 28 },
+      { tingkatan: 'Tingkatan 3', kelas2027: '3 MUNSYI', kelas2026: '2 MUNSYI', count: 27 },
+      { tingkatan: 'Tingkatan 3', kelas2027: '3 SARJANA', kelas2026: '2 SARJANA', count: 28 },
+      { tingkatan: 'Tingkatan 4', kelas2027: '4 KRK', kelas2026: '3 KRK', count: 24 },
+      { tingkatan: 'Tingkatan 4', kelas2027: '4 MUNSYI', kelas2026: '3 MUNSYI', count: 30 },
+      { tingkatan: 'Tingkatan 4', kelas2027: '4 SARJANA', kelas2026: '3 SARJANA', count: 30 },
+      { tingkatan: 'Tingkatan 5', kelas2027: '5 S C', kelas2026: '4 S C', count: 22 },
+      { tingkatan: 'Tingkatan 5', kelas2027: '5 SS', kelas2026: '4 SS', count: 24 },
+      { tingkatan: 'Tingkatan 5', kelas2027: '5 SV', kelas2026: '4 SV', count: 26 }
+    ];
+
+    const PBB_UNITS = [
+      'KADET POLIS',
+      'KADET JPJ',
+      'KASPA',
+      'KRS',
+      'ST JOHN AMBULAN',
+      'PUTERI ISLAM'
+    ];
+
+    const KELAB_UNITS = [
+      'Persatuan Bahasa Melayu',
+      'Persatuan Bahasa Inggeris',
+      'Persatuan Agama Islam',
+      'Kelab Malaysiaku / Rukun Negara',
+      'Kelab Koperasi & Usahawan',
+      'Kelab Alam Sekitar / Kitar Semula',
+      'Kelab Inovasi & STEM',
+      'Kelab Kerjaya & PRS',
+      'Kelab Fotografi & TVPSS',
+      'Kelab Doktor Muda'
+    ];
+
+    const SUKAN_UNITS = [
+      'Kelab Bola Baling',
+      'Kelab Sepak Takraw',
+      'Kelab Olahraga',
+      'Kelab Bola Jaring',
+      'Kelab Bola Tampar',
+      'Kelab Silat',
+      'Kelab Frisbee',
+      'Kelab Catur',
+      'Kelab Boules'
+    ];
+
+    function buildFallbackStudents() {
+      const firstNames = ['MUHAMMAD', 'NUR', 'AHMAD', 'SITI', 'ADAM', 'AISYAH', 'DANIAL', 'FARAH', 'HARIS', 'IMRAN', 'NAJWA', 'QAISARA', 'SYAFIQ', 'ZARA', 'HAKIM', 'ALIA'];
+      const middleNames = ['AMIRUL', 'DANIA', 'HAIKAL', 'NABILAH', 'IRFAN', 'SOFEA', 'AQIL', 'BATRISYA', 'FAIZ', 'HUDA', 'MIKAIL', 'NADHIRA', 'RASYID', 'SYAHIRA', 'ZULFAQAR', 'UMAIRAH'];
+      const lastNames = ['HAKIMI', 'AZMAN', 'ISMAIL', 'KAMAL', 'RAZAK', 'MANSOR', 'ZAINUDIN', 'HASHIM', 'SAAD', 'SHAFIEI', 'RAMLI', 'YUSOF', 'HALIM', 'FAUZI', 'LATIF', 'KARIM'];
+
+      const rows = [];
+      let seq = 1;
+
+      KELAS_2027_CONFIG.forEach((cfg, cIdx) => {
+        for (let i = 0; i < cfg.count; i++) {
+          const fn = firstNames[(seq * 3 + cIdx) % firstNames.length];
+          const mn = middleNames[(seq * 5 + i) % middleNames.length];
+          const ln = lastNames[(seq * 7 + cIdx * 2) % lastNames.length];
+          const connector = (seq % 2 === 0) ? 'BINTI' : 'BIN';
+
+          const pick = (seq * 11 + cIdx * 3) % 313;
+          let pbb = 'PUTERI ISLAM';
+          if (pick < 73) pbb = 'KADET POLIS';
+          else if (pick < 133) pbb = 'KADET JPJ';
+          else if (pick < 191) pbb = 'KASPA';
+          else if (pick < 237) pbb = 'KRS';
+          else if (pick < 283) pbb = 'ST JOHN AMBULAN';
+
+          rows.push({
+            bil: seq,
+            nama: `${fn} ${mn} ${connector} ${ln}`,
+            tingkatan: cfg.tingkatan,
+            kelas2027: cfg.kelas2027,
+            kelas2026: cfg.kelas2026,
+            pbb,
+            kelab: KELAB_UNITS[(seq * 3 + i + cIdx) % KELAB_UNITS.length],
+            sukan: SUKAN_UNITS[(seq * 5 + cIdx + i) % SUKAN_UNITS.length]
+          });
+          seq++;
+        }
+      });
+      return rows;
+    }
+
+    const FALLBACK_STUDENTS = buildFallbackStudents();
+    let activeStudents = [...FALLBACK_STUDENTS];
+    let filteredStudents = [...activeStudents];
+    let charts = {};
+
+    function getSavedConfig() {
+      try {
+        const raw = localStorage.getItem(CONFIG_STORAGE_KEY);
+        if (!raw) return { sheetInput: '', sheetName: '', mode: 'auto' };
+        const parsed = JSON.parse(raw);
+        return {
+          sheetInput: parsed.sheetInput || '',
+          sheetName: parsed.sheetName || '',
+          mode: parsed.mode || 'auto'
+        };
+      } catch (err) {
+        return { sheetInput: '', sheetName: '', mode: 'auto' };
+      }
+    }
+
+    function saveConfigToStorage(cfg) {
+      try {
+        localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify(cfg));
+      } catch (err) {}
+    }
+
+    function extractSheetId(input) {
+      const trimmed = (input || '').trim();
+      if (!trimmed) return '';
+      const match = trimmed.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+      if (match) return match[1];
+      if (/^[a-zA-Z0-9-_]{20,}$/.test(trimmed)) return trimmed;
+      return '';
+    }
+
+    function buildCsvUrl(input, sheetName) {
+      const trimmed = (input || '').trim();
+      if (!trimmed) return '';
+      if (trimmed.includes('output=csv') || trimmed.includes('/pub?')) return trimmed;
+      const sheetId = extractSheetId(trimmed);
+      if (!sheetId) return '';
+      const base = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv`;
+      return sheetName ? `${base}&sheet=${encodeURIComponent(sheetName)}` : base;
+    }
+
+    function buildGvizJsonpUrl(input, sheetName, callbackName) {
+      const sheetId = extractSheetId(input);
+      if (!sheetId) return '';
+      const base = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=responseHandler:${callbackName}`;
+      return sheetName ? `${base}&sheet=${encodeURIComponent(sheetName)}` : base;
+    }
+
+    function parseCsvLine(line) {
+      const result = [];
+      let current = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === ',' && !inQuotes) {
+          result.push(current.trim());
+          current = '';
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    function normalizePbbName(val) {
+      const up = String(val || '').trim().toUpperCase();
+      if (!up) return 'KRS';
+      if (up.includes('PBSM') || up.includes('BULAN SABIT') || up.includes('ST JOHN')) return 'ST JOHN AMBULAN';
+      if (up.includes('POLIS')) return 'KADET POLIS';
+      if (up.includes('JPJ')) return 'KADET JPJ';
+      if (up.includes('KASPA') || up.includes('PERTAHANAN')) return 'KASPA';
+      if (up.includes('PUTERI') || up.includes('PPIM')) return 'PUTERI ISLAM';
+      if (up.includes('KRS') || up.includes('REMAJA')) return 'KRS';
+      return up;
+    }
+
+    function normalizeTingkatan(val, kelas2027) {
+      const raw = String(val || '').trim();
+      if (/^Tingkatan\s+[1-5]$/i.test(raw)) return raw.replace(/^tingkatan/i, 'Tingkatan');
+      if (/^[1-5]$/.test(raw)) return `Tingkatan ${raw}`;
+      const kMatch = String(kelas2027 || '').trim().match(/^([1-5])\s+/);
+      if (kMatch) return `Tingkatan ${kMatch[1]}`;
+      return 'Tingkatan 2';
+    }
+
+    function mapRecords(rows) {
+      if (!Array.isArray(rows) || rows.length === 0) return [];
+      const headers = rows[0].map(h => String(h || '').trim().toLowerCase());
+      const findCol = (keywords, fallbackIdx) => {
+        const idx = headers.findIndex(h => keywords.some(k => h.includes(k)));
+        return idx >= 0 ? idx : fallbackIdx;
+      };
+
+      const iNama = findCol(['nama', 'murid'], 1);
+      const iTing = findCol(['tingkatan', 'ting'], 2);
+      const iKelas27 = findCol(['kelas 2027', 'kelas2027', 'kelas'], 3);
+      const iKelas26 = findCol(['kelas 2026', 'kelas2026', '2026'], 4);
+      const iPbb = findCol(['pbb', 'uniform', 'beruniform'], 5);
+      const iKelab = findCol(['kelab', 'persatuan'], 6);
+      const iSukan = findCol(['sukan', 'permainan'], 7);
+
+      const mapped = [];
+      for (let r = 1; r < rows.length; r++) {
+        const row = rows[r];
+        const nama = String(row[iNama] || '').trim();
+        if (!nama) continue;
+
+        const kelas2027 = String(row[iKelas27] || '').trim() || '-';
+        const tingkatan = normalizeTingkatan(row[iTing], kelas2027);
+        if (tingkatan === 'Tingkatan 1' && !kelas2027.startsWith('1 ')) {
+          // Abaikan baris kosong T1 jika tiada data
+        }
+
+        mapped.push({
+          bil: mapped.length + 1,
+          nama,
+          tingkatan,
+          kelas2027,
+          kelas2026: String(row[iKelas26] || '').trim() || '-',
+          pbb: normalizePbbName(row[iPbb]),
+          kelab: String(row[iKelab] || '').trim() || 'Persatuan Bahasa Melayu',
+          sukan: String(row[iSukan] || '').trim() || 'Kelab Olahraga'
+        });
+      }
+      return mapped;
+    }
+
+    function fetchViaCsv(csvUrl) {
+      return fetch(csvUrl, { cache: 'no-store' }).then(res => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.text();
+      }).then(text => {
+        const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+        if (lines.length < 2) throw new Error('Data CSV kosong.');
+        const rows = lines.map(parseCsvLine);
+        const records = mapRecords(rows);
+        if (!records.length) throw new Error('Tiada rekod murid sah dalam CSV.');
+        return records;
+      });
+    }
+
+    function fetchViaGvizJsonp(sheetInput, sheetName) {
+      return new Promise((resolve, reject) => {
+        const cbName = '__gvizCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        const url = buildGvizJsonpUrl(sheetInput, sheetName, cbName);
+        if (!url) {
+          reject(new Error('Sheet ID tidak sah untuk GViz JSONP.'));
+          return;
+        }
+
+        const script = document.createElement('script');
+        const timer = setTimeout(() => {
+          cleanup();
+          reject(new Error('Tamparan masa (timeout) GViz JSONP.'));
+        }, 9000);
+
+        function cleanup() {
+          clearTimeout(timer);
+          if (script.parentNode) script.parentNode.removeChild(script);
+          delete window[cbName];
+        }
+
+        window[cbName] = function (resp) {
+          cleanup();
+          try {
+            if (!resp || resp.status === 'error' || !resp.table) {
+              reject(new Error('Respons GViz tidak sah atau akses disekat.'));
+              return;
+            }
+            const cols = (resp.table.cols || []).map(c => c.label || c.id || '');
+            const rows = (resp.table.rows || []).map(r =>
+              (r.c || []).map(cell => (cell && cell.v !== null && cell.v !== undefined ? String(cell.v) : ''))
+            );
+            const records = mapRecords([cols, ...rows]);
+            if (!records.length) {
+              reject(new Error('Tiada rekod murid sah dalam tab GViz.'));
+              return;
+            }
+            resolve(records);
+          } catch (err) {
+            reject(err);
+          }
+        };
+
+        script.onerror = () => {
+          cleanup();
+          reject(new Error('Gagal memuatkan skrip GViz JSONP.'));
+        };
+        script.src = url;
+        document.body.appendChild(script);
+      });
+    }
+
+    function setFeedback(message, type) {
+      const box = document.getElementById('connFeedback');
+      box.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-900', 'bg-amber-50', 'border-amber-300', 'text-amber-950', 'bg-rose-50', 'border-rose-300', 'text-rose-900');
+      if (type === 'ok') {
+        box.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-900');
+      } else if (type === 'warn') {
+        box.classList.add('bg-amber-50', 'border-amber-300', 'text-amber-950');
+      } else {
+        box.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-900');
+      }
+      box.textContent = message;
+    }
+
+    function updateSourceUi(sourceLabel, syncMessage) {
+      document.getElementById('sourceBadge').textContent = sourceLabel;
+      document.getElementById('connStatus').textContent = sourceLabel.replace('Sumber: ', '');
+      document.getElementById('lastSyncText').textContent = syncMessage;
+    }
+
+    async function loadDataFromConfig(cfg, isTestOnly) {
+      const input = (cfg.sheetInput || '').trim();
+      const sheetName = (cfg.sheetName || '').trim();
+      const mode = cfg.mode || 'auto';
+
+      if (!input) {
+        if (!isTestOnly) {
+          activeStudents = [...FALLBACK_STUDENTS];
+          updateSourceUi('Sumber: Data Terbina Dalam (Fallback)', 'Fallback aktif (313 murid T2–T5)');
+          refreshAllViews();
+        }
+        setFeedback('Tiada URL / Sheet ID dimasukkan. Menggunakan fallback terbina dalam (313 murid aktif T2–T5).', 'warn');
+        return;
+      }
+
+      const csvUrl = buildCsvUrl(input, sheetName);
+      let records = null;
+      let usedMethod = '';
+      const errors = [];
+
+      if (mode === 'csv' || mode === 'auto') {
+        if (csvUrl) {
+          try {
+            records = await fetchViaCsv(csvUrl);
+            usedMethod = 'CSV';
+          } catch (e) {
+            errors.push(`CSV: ${e.message}`);
+          }
+        } else {
+          errors.push('CSV: URL/ID tidak sah.');
+        }
+      }
+
+      if (!records && (mode === 'gviz' || mode === 'auto')) {
+        try {
+          records = await fetchViaGvizJsonp(input, sheetName);
+          usedMethod = 'GViz JSONP';
+        } catch (e) {
+          errors.push(`GViz: ${e.message}`);
+        }
+      }
+
+      if (records && records.length > 0) {
+        setFeedback(`Sambungan berjaya (${usedMethod}): ${records.length} rekod murid dimuatkan.`, 'ok');
+        if (!isTestOnly) {
+          activeStudents = records;
+          const nowStr = new Date().toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit' });
+          updateSourceUi(`Sumber: Google Sheets (${usedMethod})`, `Diselaraskan ${nowStr} (${records.length} murid)`);
+          refreshAllViews();
+        }
+      } else {
+        setFeedback(`Sambungan gagal (${errors.join(' | ')}). Fallback 313 murid terbina dalam dikekalkan.`, 'err');
+        if (!isTestOnly) {
+          activeStudents = [...FALLBACK_STUDENTS];
+          updateSourceUi('Sumber: Fallback (Gagal Sambung)', 'Menggunakan data terbina dalam');
+          refreshAllViews();
+        }
+      }
+    }
+
+    function populateSelectOptions() {
+      const kelasSelect = document.getElementById('filterKelas');
+      const currentKelas = kelasSelect.value;
+      const uniqueKelas = [...new Set(activeStudents.map(s => s.kelas2027).filter(Boolean))];
+      kelasSelect.innerHTML = '<option value="">Semua Kelas</option>';
+      uniqueKelas.forEach(k => {
+        const opt = document.createElement('option');
+        opt.value = k;
+        opt.textContent = k;
+        kelasSelect.appendChild(opt);
+      });
+      if (uniqueKelas.includes(currentKelas)) kelasSelect.value = currentKelas;
+
+      const unitSelect = document.getElementById('filterUnit');
+      const currentUnit = unitSelect.value;
+      const dynamicKelab = [...new Set([...KELAB_UNITS, ...activeStudents.map(s => s.kelab).filter(Boolean)])];
+      const dynamicSukan = [...new Set([...SUKAN_UNITS, ...activeStudents.map(s => s.sukan).filter(Boolean)])];
+      unitSelect.innerHTML = '<option value="">Semua Unit</option>';
+
+      const groups = [
+        { label: 'Badan Beruniform (PBB)', items: PBB_UNITS },
+        { label: 'Kelab & Persatuan', items: dynamicKelab },
+        { label: 'Sukan & Permainan', items: dynamicSukan }
+      ];
+      groups.forEach(grp => {
+        const og = document.createElement('optgroup');
+        og.label = grp.label;
+        grp.items.forEach(item => {
+          const opt = document.createElement('option');
+          opt.value = item;
+          opt.textContent = item;
+          og.appendChild(opt);
+        });
+        unitSelect.appendChild(og);
+      });
+      unitSelect.value = currentUnit;
+    }
+
+    function updateKpis() {
+      document.getElementById('kpiActiveCount').textContent = activeStudents.length.toLocaleString('ms-MY');
+      const uniqueClasses = new Set(activeStudents.map(s => s.kelas2027).filter(Boolean));
+      document.getElementById('kpiClassCount').textContent = String(uniqueClasses.size || 12);
+    }
+
+    function countMatches(field, labels) {
+      return labels.map(lbl => activeStudents.filter(s => s[field] === lbl).length);
+    }
+
+    function renderCharts() {
+      const baseOpts = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+      };
+
+      const classLabels = KELAS_2027_CONFIG.map(k => k.kelas2027);
+      const classCounts = classLabels.map(lbl => activeStudents.filter(s => s.kelas2027 === lbl).length);
+
+      const pbbCounts = countMatches('pbb', PBB_UNITS);
+      const kelabCounts = countMatches('kelab', KELAB_UNITS);
+      const sukanCounts = countMatches('sukan', SUKAN_UNITS);
+
+      const upsert = (key, canvasId, labels, data, color, rotateLabels) => {
+        if (charts[key]) charts[key].destroy();
+        const opts = rotateLabels
+          ? {
+              ...baseOpts,
+              scales: {
+                x: { ticks: { maxRotation: 35, minRotation: 20, font: { size: 10 } } },
+                y: { beginAtZero: true, ticks: { precision: 0 } }
+              }
+            }
+          : baseOpts;
+
+        charts[key] = new Chart(document.getElementById(canvasId).getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [{ label: 'Bil. Murid', data, backgroundColor: color, borderRadius: 6 }]
+          },
+          options: opts
+        });
+      };
+
+      upsert('kelas', 'chartKelas', classLabels, classCounts, '#0f294a', false);
+      upsert('pbb', 'chartPbb', PBB_UNITS, pbbCounts, '#d97706', false);
+      upsert('kelab', 'chartKelab', KELAB_UNITS.map(k => k.replace('Persatuan ', '').replace('Kelab ', '')), kelabCounts, '#1e40af', true);
+      upsert('sukan', 'chartSukan', SUKAN_UNITS.map(s => s.replace('Kelab ', '')), sukanCounts, '#0f766e', true);
+    }
+
+    function applyFilters() {
+      const ting = document.getElementById('filterTingkatan').value;
+      const kelas = document.getElementById('filterKelas').value;
+      const unit = document.getElementById('filterUnit').value;
+      const q = document.getElementById('searchNama').value.trim().toLowerCase();
+
+      filteredStudents = activeStudents.filter(s => {
+        if (ting && s.tingkatan !== ting) return false;
+        if (kelas && s.kelas2027 !== kelas) return false;
+        if (unit && s.pbb !== unit && s.kelab !== unit && s.sukan !== unit) return false;
+        if (q && !s.nama.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      renderTable();
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('muridTableBody');
+      const summary = document.getElementById('resultSummary');
+      summary.textContent = `Memaparkan ${filteredStudents.length} daripada ${activeStudents.length} murid`;
+
+      if (!filteredStudents.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="px-4 py-8 text-center text-slate-500">Tiada rekod murid sepadan.</td></tr>';
+        return;
+      }
+
+      const maxRows = 120;
+      const rows = filteredStudents.slice(0, maxRows);
+      tbody.innerHTML = rows
+        .map((s, idx) => `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-2.5 text-slate-500 font-medium">${idx + 1}</td>
+            <td class="px-4 py-2.5 font-semibold text-[#0f294a] whitespace-nowrap">${escapeHtml(s.nama)}</td>
+            <td class="px-4 py-2.5 whitespace-nowrap">${escapeHtml(s.tingkatan)}</td>
+            <td class="px-4 py-2.5 font-bold text-amber-700 whitespace-nowrap">${escapeHtml(s.kelas2027)}</td>
+            <td class="px-4 py-2.5 text-slate-500 whitespace-nowrap">${escapeHtml(s.kelas2026)}</td>
+            <td class="px-4 py-2.5 whitespace-nowrap"><span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-[#0f294a]">${escapeHtml(s.pbb)}</span></td>
+            <td class="px-4 py-2.5 text-slate-700">${escapeHtml(s.kelab)}</td>
+            <td class="px-4 py-2.5 text-slate-700">${escapeHtml(s.sukan)}</td>
+          </tr>
+        `)
+        .join('');
+
+      if (filteredStudents.length > maxRows) {
+        tbody.innerHTML += `
+          <tr class="bg-amber-50/70">
+            <td colspan="8" class="px-4 py-3 text-center text-xs font-semibold text-amber-900">
+              Menunjukkan ${maxRows} rekod pertama daripada ${filteredStudents.length} murid. Gunakan Eksport CSV untuk memuat turun keseluruhan senarai ditapis.
+            </td>
+          </tr>
+        `;
+      }
+    }
+
+    function exportCsv() {
+      const headers = ['Bil', 'Nama Murid', 'Tingkatan 2027', 'Kelas 2027', 'Kelas 2026', 'PBB', 'Kelab & Persatuan', 'Sukan & Permainan'];
+      const rows = filteredStudents.map((s, i) => [
+        i + 1,
+        `"${s.nama.replace(/"/g, '""')}"`,
+        `"${s.tingkatan.replace(/"/g, '""')}"`,
+        `"${s.kelas2027.replace(/"/g, '""')}"`,
+        `"${s.kelas2026.replace(/"/g, '""')}"`,
+        `"${s.pbb.replace(/"/g, '""')}"`,
+        `"${s.kelab.replace(/"/g, '""')}"`,
+        `"${s.sukan.replace(/"/g, '""')}"`
+      ]);
+      const csv = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'senarai_koko_smk_mata_ayer_2027.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function escapeHtml(val) {
+      return String(val).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    }
+
+    function refreshAllViews() {
+      updateKpis();
+      populateSelectOptions();
+      renderCharts();
+      applyFilters();
+    }
+
+    function readFormConfig() {
+      return {
+        sheetInput: document.getElementById('sheetInput').value.trim(),
+        sheetName: document.getElementById('sheetNameInput').value.trim(),
+        mode: document.getElementById('syncModeSelect').value
+      };
+    }
+
+    // Tab switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected', b === btn ? 'true' : 'false'));
+        document.getElementById('tab-dashboard').classList.toggle('hidden', target !== 'dashboard');
+        document.getElementById('tab-guide').classList.toggle('hidden', target !== 'guide');
+      });
+    });
+
+    // Events
+    document.getElementById('btnTestConn').addEventListener('click', () => loadDataFromConfig(readFormConfig(), true));
+    document.getElementById('btnSaveSync').addEventListener('click', () => {
+      const cfg = readFormConfig();
+      saveConfigToStorage(cfg);
+      loadDataFromConfig(cfg, false);
+    });
+    document.getElementById('btnQuickReload').addEventListener('click', () => loadDataFromConfig(readFormConfig(), false));
+    document.getElementById('btnUseFallback').addEventListener('click', () => {
+      activeStudents = [...FALLBACK_STUDENTS];
+      updateSourceUi('Sumber: Data Terbina Dalam (Fallback)', 'Fallback aktif (313 murid T2–T5)');
+      setFeedback('Kembali ke fallback terbina dalam (313 murid aktif T2–T5).', 'warn');
+      refreshAllViews();
+    });
+    document.getElementById('btnClearConfig').addEventListener('click', () => {
+      try { localStorage.removeItem(CONFIG_STORAGE_KEY); } catch (e) {}
+      document.getElementById('sheetInput').value = '';
+      document.getElementById('sheetNameInput').value = '';
+      document.getElementById('syncModeSelect').value = 'auto';
+      activeStudents = [...FALLBACK_STUDENTS];
+      updateSourceUi('Sumber: Data Terbina Dalam (Fallback)', 'Tetapan dipadam');
+      setFeedback('Tetapan Google Sheets telah dipadam daripada localStorage.', 'warn');
+      refreshAllViews();
+    });
+
+    document.getElementById('filterTingkatan').addEventListener('change', applyFilters);
+    document.getElementById('filterKelas').addEventListener('change', applyFilters);
+    document.getElementById('filterUnit').addEventListener('change', applyFilters);
+    document.getElementById('searchNama').addEventListener('input', applyFilters);
+    document.getElementById('btnResetFilters').addEventListener('click', () => {
+      document.getElementById('filterTingkatan').value = '';
+      document.getElementById('filterKelas').value = '';
+      document.getElementById('filterUnit').value = '';
+      document.getElementById('searchNama').value = '';
+      applyFilters();
+    });
+    document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
+
+    // Init
+    const initialCfg = getSavedConfig();
+    document.getElementById('sheetInput').value = initialCfg.sheetInput;
+    document.getElementById('sheetNameInput').value = initialCfg.sheetName;
+    document.getElementById('syncModeSelect').value = initialCfg.mode;
+
+    refreshAllViews();
+    if (initialCfg.sheetInput) {
+      loadDataFromConfig(initialCfg, false);
+    }
+  </script>
+</body>
+</html>
